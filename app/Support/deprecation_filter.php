@@ -15,7 +15,7 @@ namespace App\Support;
 |  - The RefreshDatabase test helper reads an array offset from a static
 |    property that is still null before the first test runs.
 |
-| The application targets PHP 8.3 on Render, where neither notice is raised,
+| The application targets PHP 8.4 on Render, where neither notice is raised,
 | so production behaviour is unaffected. This filter keeps those framework
 | notices out of the logs and the test output on newer local runtimes while
 | still surfacing every deprecation that originates in application code.

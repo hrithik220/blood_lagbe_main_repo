@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 | PHP 8.5 deprecates the PDO::MYSQL_ATTR_SSL_CA constant in favour of the
 | Pdo\Mysql::ATTR_SSL_CA enum. Resolve whichever is available so the
 | application stays free of deprecation notices on newer runtimes while
-| remaining compatible with PHP 8.3, the version deployed to Render.
+| remaining compatible with PHP 8.4, the version deployed to Render.
 |
 */
 

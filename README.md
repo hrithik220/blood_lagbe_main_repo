@@ -4,7 +4,7 @@ A blood-donation platform for Bangladesh. It connects patients who urgently need
 blood with willing donors in their own district, and it keeps donor contact
 details private until a donor's offer is formally accepted.
 
-Built with **Laravel 11**, **PHP 8.3**, **Blade**, **Tailwind CSS**, **Vite**,
+Built with **Laravel 11**, **PHP 8.4**, **Blade**, **Tailwind CSS**, **Vite**,
 **Alpine.js**, and **PostgreSQL** (Neon).
 
 ---
@@ -63,7 +63,7 @@ Every one of them uses the same password.
 | Layer | Choice |
 | --- | --- |
 | Framework | Laravel 11.57 |
-| Language | PHP 8.3 (runs on PHP 8.3+; the container image pins 8.3) |
+| Language | PHP 8.4 (runs on PHP 8.4+; the container image pins 8.4, and `composer.json` pins the resolution to 8.4.1) |
 | Templating | Blade with Laravel Breeze |
 | Styling | Tailwind CSS 3 with a custom red `brand` palette |
 | Build | Vite 6 with an inline Lucide icon pipeline |
@@ -73,6 +73,30 @@ Every one of them uses the same password.
 | Tests | PHPUnit 11 via `php artisan test` |
 | Formatting | Laravel Pint |
 | CI | GitHub Actions |
+
+### The PHP version
+
+Both PHP stages of the container image run PHP 8.4: the runtime image is
+`php:8.4-fpm-alpine`, and the Composer stage is `composer:2.8`, which ships
+PHP 8.4 as well. The two stages therefore agree on the PHP version.
+
+`composer.json` pins the resolution with `"config": {"platform": {"php":
+"8.4.1"}}`. Without that pin, a `composer update` on a newer local PHP would
+pick packages that need a PHP version the container does not have, and the
+image build would fail with a platform requirement error.
+
+The Symfony packages are additionally constrained to the 7.4 line in
+`composer.json`. Laravel 11 itself requires `symfony/* ^7.0.3`, but a few
+standalone Symfony packages also allow `^8.0`. Left unconstrained they drift
+onto Symfony 8, which needs PHP 8.4.1 or newer and does not belong next to
+Laravel 11.
+
+> **Known upstream advisory.** `laravel/framework` 11.x is affected by
+> [GHSA-5vg9-5847-vvmq](https://github.com/advisories/GHSA-5vg9-5847-vvmq),
+> a CRLF injection in the default email validation rule. It is fixed in
+> Laravel 12.60 and 13.10, and there is no patched Laravel 11 release. The
+> exposure here is minimal: the application sends no email at all, and Render
+> runs with `MAIL_MAILER=log`. Run `composer audit` to see the current list.
 
 ## Features
 
@@ -137,7 +161,7 @@ public visibility. The rule is implemented in
 
 ## Local development
 
-**Requirements:** PHP 8.3+, Composer 2, Node 18+.
+**Requirements:** PHP 8.4+, Composer 2, Node 18+.
 
 ```bash
 # Install the PHP and JavaScript dependencies

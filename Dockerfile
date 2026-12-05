@@ -7,12 +7,17 @@
 # views from the vendor directory. The Tailwind configuration scans them, and
 # without them the pagination markup would lose its utility classes.
 #
+# The image is pinned to PHP 8.4, the same version the runtime stage uses, so
+# that both stages agree on the PHP version. The config.platform setting in
+# composer.json pins the resolution to PHP 8.4.1 as well, so the lock file can
+# never ask for a package that needs a newer PHP than the image provides.
+#
 # Composer runs with --no-scripts, because the post-autoload-dump script calls
 # "artisan package:discover" and the artisan entry point is not part of this
 # stage. The package discovery runs later, in the runtime stage, where the
 # complete application is present.
 # ---------------------------------------------------------------------------
-FROM composer:2 AS vendor
+FROM composer:2.8 AS vendor
 
 WORKDIR /app
 
@@ -57,8 +62,10 @@ RUN npm run build
 
 # ---------------------------------------------------------------------------
 # Stage 3: the runtime image
+#
+# PHP 8.4 is used here, and the Composer stage above uses the same version.
 # ---------------------------------------------------------------------------
-FROM php:8.3-fpm-alpine AS runtime
+FROM php:8.4-fpm-alpine AS runtime
 
 # The tools that are only needed while the PHP extensions are compiled. They
 # are installed into a virtual package, so that the single "apk del" at the
@@ -105,7 +112,7 @@ RUN apk add --no-cache \
     && docker-php-ext-enable redis \
     && apk del --no-network .build-deps
 
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
