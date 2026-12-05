@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-gray-50 text-gray-800 antialiased;
+    }
+
+    /* Visible, consistent focus ring for keyboard users. */
+    :focus-visible {
+        @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white;
+    }
+}
+
+@layer components {
+    /* ---------------------------------------------------------------------
+     | Cards
+     |---------------------------------------------------------------------*/
+
+    .card {
+        @apply rounded-2xl border border-gray-200/80 bg-white shadow-card transition duration-200;
+    }
+
+    .card-hover {
+        @apply hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card-hover;
+    }
+
+    .card-body {
+        @apply p-5 sm:p-6;
+    }
+
+    /* ---------------------------------------------------------------------
+     | Buttons
+     |---------------------------------------------------------------------*/
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold
+               transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
+               disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-hero
+               focus-visible:ring-brand-500;
+    }
+
+    .btn-secondary {
+        @apply btn border border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50
+               focus-visible:ring-gray-400;
+    }
+
+    .btn-ghost {
+        @apply btn text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-gray-400;
+    }
+
+    .btn-dark {
+        @apply btn bg-gray-900 text-white hover:bg-gray-800 focus-visible:ring-gray-900;
+    }
+
+    .btn-sm {
+        @apply px-3.5 py-2 text-xs;
+    }
+
+    /* ---------------------------------------------------------------------
+     | Forms
+     |---------------------------------------------------------------------*/
+
+    .form-label {
+        @apply mb-1.5 block text-sm font-medium text-gray-700;
+    }
+
+    .form-input {
+        @apply block w-full rounded-xl border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900
+               shadow-sm placeholder:text-gray-400
+               focus:border-brand-500 focus:ring-brand-500;
+    }
+
+    .form-select {
+        @apply form-input pr-10;
+    }
+
+    .form-error {
+        @apply mt-1.5 text-sm text-brand-600;
+    }
+
+    /* ---------------------------------------------------------------------
+     | Badges
+     |---------------------------------------------------------------------*/
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+    }
+
+    .badge-neutral {
+        @apply badge bg-gray-100 text-gray-700;
+    }
+
+    .badge-brand {
+        @apply badge bg-brand-100 text-brand-700;
+    }
+
+    .badge-success {
+        @apply badge bg-emerald-100 text-emerald-700;
+    }
+
+    .badge-warning {
+        @apply badge bg-amber-100 text-amber-800;
+    }
+
+    .badge-danger {
+        @apply badge bg-brand-100 text-brand-700;
+    }
+
+    /* ---------------------------------------------------------------------
+     | Blood group chips
+     |---------------------------------------------------------------------*/
+
+    .blood-chip {
+        @apply inline-flex items-center justify-center rounded-lg bg-brand-600 px-2.5 py-1
+               text-sm font-bold tracking-wide text-white shadow-sm;
+    }
+
+    /* ---------------------------------------------------------------------
+     | Layout helpers
+     |---------------------------------------------------------------------*/
+
+    .container-page {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    .section-title {
+        @apply font-display text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl;
+    }
+
+    .section-eyebrow {
+        @apply mb-2 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1
+               text-xs font-semibold uppercase tracking-wider text-brand-700;
+    }
+
+    .prose-note {
+        @apply text-sm leading-relaxed text-gray-600;
+    }
+}

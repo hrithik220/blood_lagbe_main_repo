@@ -1,0 +1,86 @@
+# ---------------------------------------------------------------------------
+# Render Blueprint for Blood Lagbe.
+#
+# The database is NOT declared here. Blood Lagbe uses an external PostgreSQL
+# database on Neon, so you must set DATABASE_URL yourself in the Render
+# dashboard. See the README for the step by step instructions.
+#
+# Reference: https://render.com/docs/blueprint-spec
+# ---------------------------------------------------------------------------
+
+services:
+  - type: web
+    name: blood-lagbe
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    # The free plan sleeps after 15 minutes of inactivity and the instance is
+    # restarted once a month, so the container must be able to start cold.
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: Blood Lagbe
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        # Render rewrites this automatically once the service has a URL.
+        value: ""
+      - key: APP_TIMEZONE
+        value: Asia/Dhaka
+      - key: APP_LOCALE
+        value: en
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: LOG_DEPRECATIONS_CHANNEL
+        value: null
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_LIFETIME
+        value: 120
+      - key: SESSION_ENCRYPT
+        value: "false"
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: MAIL_MAILER
+        value: log
+      - key: MAIL_FROM_ADDRESS
+        value: noreply@bloodlagbe.test
+      - key: MAIL_FROM_NAME
+        value: Blood Lagbe
+      # The Neon connection string. You must replace this with your own value
+      # from the Neon dashboard, using the normal (not pooled) URL.
+      - key: DATABASE_URL
+        sync: false
+      # Tells Laravel to use PostgreSQL instead of the SQLite default.
+      - key: DB_CONNECTION
+        value: pgsql
+      # Neon requires TLS.
+      - key: DB_SSLMODE
+        value: require
+      # The application can run without a mail server; notifications are
+      # stored in the database and shown in the notification inbox.
+      - key: BLOODLAGBE_DONATION_GAP_DAYS
+        value: "120"
+      - key: BLOODLAGBE_EXPIRE_AFTER_DAYS
+        value: "1"
+      - key: BLOODLAGBE_REQUIRE_ADMIN_APPROVAL
+        value: "false"
+      - key: BLOODLAGBE_CONTACT_PHONE
+        value: "+880 1700-000000"
+      - key: BLOODLAGBE_CONTACT_EMAIL
+        value: hello@bloodlagbe.test

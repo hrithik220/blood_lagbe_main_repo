@@ -1,0 +1,40 @@
+# Keep the build context small and never bake secrets into the image.
+
+# The local environment file holds a real application key and must never
+# reach the image. Render injects the configuration through environment
+# variables instead.
+/.env
+/.env.*
+!/.env.example
+
+# Dependencies are installed inside the image.
+/node_modules
+/vendor
+
+# Build artefacts are produced inside the image.
+/public/build
+/public/hot
+/public/storage
+
+# Version control and editor files.
+.git
+.gitignore
+.gitattributes
+.github
+/.idea
+/.vscode
+/.fleet
+
+# Tests and tooling that the runtime image does not need.
+/tests
+/tools
+/phpunit.xml
+/.phpunit.result.cache
+/.phpunit.cache
+
+# Documentation and local logs.
+/README.md
+/storage/logs/*.log
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
