@@ -1,38 +1,11 @@
 # syntax=docker/dockerfile:1
 
 # ---------------------------------------------------------------------------
-# Stage 1: build the frontend assets
+# Stage 1: install the PHP dependencies
 #
-# The Laravel framework is copied in as well, because the Tailwind content
-# configuration scans the pagination views inside the vendor directory. Without
-# them the pagination markup would lose its utility classes.
-# ---------------------------------------------------------------------------
-FROM node:20-alpine AS assets
-
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-RUN npm ci
-
-COPY composer.json composer.lock ./
-COPY postcss.config.js tailwind.config.js vite.config.js ./
-COPY build/ ./build/
-COPY resources/ ./resources/
-
-# Only the pagination views are needed, so the whole framework is not copied.
-RUN mkdir -p vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
-    && curl -fsSL -o /tmp/framework.zip \
-        https://github.com/laravel/framework/archive/refs/tags/v11.57.2.zip \
-    && unzip -q /tmp/framework.zip -d /tmp/framework \
-    && cp -R /tmp/framework/framework-11.57.2/src/Illuminate/Pagination/resources/views/. \
-        vendor/laravel/framework/src/Illuminate/Pagination/resources/views/ \
-    && rm -rf /tmp/framework /tmp/framework.zip
-
-RUN npm run build
-
-
-# ---------------------------------------------------------------------------
-# Stage 2: install the PHP dependencies
+# This stage runs first, because the assets stage needs the Laravel pagination
+# views from the vendor directory. The Tailwind configuration scans them, and
+# without them the pagination markup would lose its utility classes.
 #
 # Composer runs with --no-scripts, because the post-autoload-dump script calls
 # "artisan package:discover" and the artisan entry point is not part of this
@@ -57,24 +30,66 @@ RUN composer dump-autoload --no-dev --optimize --no-interaction --no-scripts
 
 
 # ---------------------------------------------------------------------------
+# Stage 2: build the frontend assets
+#
+# The pagination views are copied in from the vendor stage. Nothing is
+# downloaded from the internet here, the Node image has no curl or unzip, and
+# the framework files are already present in the vendor stage.
+# ---------------------------------------------------------------------------
+FROM node:20-alpine AS assets
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY postcss.config.js tailwind.config.js vite.config.js ./
+COPY build/ ./build/
+COPY resources/ ./resources/
+
+# The Tailwind configuration scans the Laravel pagination views inside the
+# vendor directory, so they are needed before the stylesheet is compiled.
+COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/ \
+    ./vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
+
+RUN npm run build
+
+
+# ---------------------------------------------------------------------------
 # Stage 3: the runtime image
 # ---------------------------------------------------------------------------
 FROM php:8.3-fpm-alpine AS runtime
 
-# The extensions Laravel and the pgsql driver need.
-RUN apk add --no-cache \
+# The tools that are only needed while the PHP extensions are compiled. They
+# are installed into a virtual package, so that the single "apk del" at the
+# end removes all of them again and the final image stays small.
+RUN apk add --no-cache --virtual .build-deps \
+    autoconf \
+    gcc \
+    g++ \
+    make \
+    pkgconf \
+    re2c \
     libpq-dev \
     icu-dev \
     libzip-dev \
     oniguruma-dev \
     freetype-dev \
-    fontconfig \
     libjpeg-turbo-dev \
-    libpng-dev \
+    libpng-dev
+
+# The packages that the running container needs.
+RUN apk add --no-cache \
+    libpq \
+    icu-libs \
+    libzip \
+    oniguruma \
+    freetype \
+    fontconfig \
+    libjpeg-turbo \
+    libpng \
     nginx \
     supervisor \
-    curl \
-    unzip \
     && docker-php-ext-configure pgsql -with-pgsql \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_pgsql \
