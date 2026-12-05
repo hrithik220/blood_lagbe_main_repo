@@ -10,7 +10,8 @@
 # Environment files. The .env file holds the real application key and must
 # never be committed. .env.example is committed on purpose.
 /.env
-.env.backup
+# The backups carry the same credentials, including the timestamped ones.
+.env.backup*
 .env.production
 .env.*.local
 
