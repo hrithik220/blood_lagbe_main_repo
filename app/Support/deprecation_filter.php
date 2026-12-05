@@ -20,6 +20,12 @@ namespace App\Support;
 | notices out of the logs and the test output on newer local runtimes while
 | still surfacing every deprecation that originates in application code.
 |
+| The MySQL constant is still on the ignore list on purpose. The container
+| image has no pdo_mysql, so config/database.php never evaluates the
+| constant there and no deprecation can arise. On a development machine that
+| does have pdo_mysql the constant is evaluated behind the extension guard
+| and PHP 8.5 deprecates it, which is the notice that is filtered here.
+|
 */
 
 /**

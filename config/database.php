@@ -12,11 +12,23 @@ use Illuminate\Support\Str;
 | application stays free of deprecation notices on newer runtimes while
 | remaining compatible with PHP 8.4, the version deployed to Render.
 |
+| The constant only exists when the pdo_mysql extension is loaded. The
+| container image ships pdo_pgsql and no pdo_mysql, so the constant must
+| never be evaluated there. Resolving it here at the top of the file would
+| throw an "Undefined constant" error while the configuration is loaded,
+| which would break every artisan command, including the package discovery
+| that the image build runs. The lookup therefore stays guarded and only
+| happens for a connection that is actually a MySQL one.
+|
 */
 
-$mysqlSslCaOption = defined('Pdo\Mysql::ATTR_SSL_CA')
-    ? constant('Pdo\Mysql::ATTR_SSL_CA')
-    : (PHP_VERSION_ID >= 80500 ? null : constant('PDO::MYSQL_ATTR_SSL_CA'));
+$mysqlSslCaOption = null;
+
+if (extension_loaded('pdo_mysql')) {
+    $mysqlSslCaOption = defined('Pdo\Mysql::ATTR_SSL_CA')
+        ? constant('Pdo\Mysql::ATTR_SSL_CA')
+        : (defined('PDO::MYSQL_ATTR_SSL_CA') ? constant('PDO::MYSQL_ATTR_SSL_CA') : null);
+}
 
 return [
 
@@ -71,7 +83,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                // See the $mysqlSslCaOption resolution at the top of this file.
+                // The key is null when pdo_mysql is not loaded, so the whole
+                // option list is skipped in that case.
                 $mysqlSslCaOption => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
@@ -92,7 +105,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                // See the $mysqlSslCaOption resolution at the top of this file.
+                // The key is null when pdo_mysql is not loaded, so the whole
+                // option list is skipped in that case.
                 $mysqlSslCaOption => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
